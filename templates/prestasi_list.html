@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Data Prestasi — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">Manajemen Prestasi (C4)</h4>
+  <a href="{{ url_for('main.prestasi_create') }}" class="btn btn-primary btn-sm">+ Tambah Prestasi</a>
+</div>
+
+<form method="GET" class="mb-3 d-flex gap-2" style="max-width: 340px;">
+  <select name="status" class="form-select form-select-sm">
+    <option value="">Semua Status</option>
+    <option value="Menunggu" {% if status == 'Menunggu' %}selected{% endif %}>Menunggu</option>
+    <option value="Terverifikasi" {% if status == 'Terverifikasi' %}selected{% endif %}>Terverifikasi</option>
+    <option value="Ditolak" {% if status == 'Ditolak' %}selected{% endif %}>Ditolak</option>
+  </select>
+  <button class="btn btn-outline-primary btn-sm" type="submit">Filter</button>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>Mahasiswa</th><th>Bidang</th><th>Tingkat &amp; Peringkat</th><th>Tanggal</th><th>Skor</th><th>Bukti</th><th>Status</th><th class="text-end">Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for p in items %}
+        <tr>
+          <td><strong>{{ p.mahasiswa.nama }}</strong><br><small class="text-muted">{{ p.mahasiswa.nim }}</small></td>
+          <td>{{ p.bidang }}</td>
+          <td>{{ p.tingkat }} — {{ p.peringkat }}</td>
+          <td>{{ p.tanggal }}</td>
+          <td class="fw-bold">{{ p.skor }}</td>
+          <td>
+            {% if p.bukti_filename %}
+              <a href="{{ url_for('main.prestasi_bukti', id=p.id) }}" target="_blank" class="btn btn-outline-info btn-sm">Lihat Bukti</a>
+            {% else %}
+              <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge bg-{% if p.status_verifikasi == 'Terverifikasi' %}success{% elif p.status_verifikasi == 'Ditolak' %}danger{% else %}warning text-dark{% endif %}">
+              {{ p.status_verifikasi }}
+            </span>
+            {% if p.alasan_penolakan %}
+              <div class="text-danger small mt-1">Alasan: {{ p.alasan_penolakan }}</div>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if p.status_verifikasi != 'Terverifikasi' %}
+            <form method="POST" action="{{ url_for('main.prestasi_verify', id=p.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-success btn-sm">Verifikasi</button>
+            </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('main.prestasi_reject', id=p.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="text" name="alasan_penolakan" placeholder="Alasan tolak..." class="form-control form-control-sm d-inline-block" style="width:130px;" required />
+              <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
+            </form>
+            <form method="POST" action="{{ url_for('main.prestasi_delete', id=p.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-outline-secondary btn-sm">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">Belum ada data prestasi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

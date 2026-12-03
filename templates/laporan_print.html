@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Laporan Seleksi — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <h4 class="fw-bold mb-0">Laporan Hasil Seleksi KIP Kuliah</h4>
+  <div class="d-flex gap-2">
+    <button onclick="window.print()" class="btn btn-outline-dark btn-sm">Cetak Halaman</button>
+    <a href="{{ url_for('seleksi.laporan_excel', status=status, versi_id=versi.id if versi else None) }}" class="btn btn-success btn-sm">Unduh Excel</a>
+    <a href="{{ url_for('seleksi.laporan_pdf', status=status, versi_id=versi.id if versi else None) }}" class="btn btn-danger btn-sm">Unduh PDF</a>
+  </div>
+</div>
+
+<div class="mb-3 no-print">
+  <a href="{{ url_for('seleksi.laporan_print', versi_id=versi.id if versi else None) }}" class="btn btn-sm btn-outline-secondary">Semua</a>
+  <a href="{{ url_for('seleksi.laporan_print', status='Penerima', versi_id=versi.id if versi else None) }}" class="btn btn-sm btn-outline-success">Penerima</a>
+  <a href="{{ url_for('seleksi.laporan_print', status='Cadangan', versi_id=versi.id if versi else None) }}" class="btn btn-sm btn-outline-info">Cadangan</a>
+  <a href="{{ url_for('seleksi.laporan_print', status='Tidak Terpilih', versi_id=versi.id if versi else None) }}" class="btn btn-sm btn-outline-danger">Tidak Terpilih</a>
+</div>
+
+<div class="card border-0 shadow-sm p-4">
+  <h5 class="fw-bold text-center mb-1">LAPORAN HASIL SELEKSI BEASISWA KIP KULIAH</h5>
+  {% if versi %}
+  <p class="text-center small text-muted mb-3">Tahun Akademik {{ versi.tahun_akademik_snapshot }} · Semester {{ versi.semester_snapshot }} · Versi #{{ versi.versi_ke }} · Kuota {{ versi.kuota_snapshot }}</p>
+  {% endif %}
+  <table class="table table-bordered table-sm small mb-0">
+    <thead class="table-light">
+      <tr><th>Rank</th><th>NIM</th><th>Nama</th><th>C1 (Rp)</th><th>C2</th><th>IPK</th><th>Prestasi</th><th>E (Fuzzy)</th><th>S_P</th><th>Skor Akhir</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for h in hasil %}
+      <tr>
+        <td>{{ h.peringkat or '-' }}</td><td>{{ h.nim_snapshot }}</td><td>{{ h.nama_snapshot }}</td>
+        <td>Rp {{ "{:,.0f}".format(h.penghasilan_per_kapita_snapshot) }}</td><td>{{ h.jumlah_tanggungan_snapshot }}</td>
+        <td>{{ "%.2f"|format(h.ipk_snapshot) }}</td><td>{{ h.skor_prestasi }}</td>
+        <td>{{ h.nilai_ekonomi }}</td><td>{{ h.skor_prioritas }}</td>
+        <td class="fw-bold">{{ h.skor_akhir }}</td><td>{{ h.status_penerimaan }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="11" class="text-center py-3">Belum ada data laporan.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Versi Seleksi — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">Arsip &amp; Riwayat Versi Seleksi</h4>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>Periode (Snapshot)</th><th>Versi</th><th>Waktu Pelaksanaan</th><th>Admin</th><th>Kuota</th><th>Catatan Versi</th><th>Jumlah Hasil</th><th class="text-end">Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for v in versi_list %}
+        <tr>
+          <td class="fw-semibold">
+            {{ v.tahun_akademik_snapshot }} ({{ v.semester_snapshot }})
+            {% if not v.metadata_lengkap %}<span class="badge bg-warning text-dark ms-1">Data Lama</span>{% endif %}
+          </td>
+          <td><span class="badge bg-primary">Versi #{{ v.versi_ke }}</span></td>
+          <td>{{ v.waktu_pelaksanaan.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td>{{ v.dijalankan_oleh }}</td>
+          <td>{{ v.kuota_snapshot }}</td>
+          <td>{{ v.catatan_versi or '-' }}</td>
+          <td>{{ v.hasil_list|length }} mahasiswa</td>
+          <td class="text-end">
+            <a href="{{ url_for('seleksi.hasil_list', versi_id=v.id) }}" class="btn btn-outline-primary btn-sm">Lihat Hasil &amp; Detail</a>
+            <a href="{{ url_for('seleksi.laporan_print', versi_id=v.id) }}" class="btn btn-outline-secondary btn-sm">Laporan</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">Belum ada riwayat pelaksanaan seleksi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

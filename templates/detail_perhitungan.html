@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Detail Perhitungan — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">Audit Perhitungan: {{ h.nama_snapshot }} ({{ h.nim_snapshot }})</h4>
+  <a href="{{ url_for('seleksi.hasil_list', versi_id=h.versi_id) }}" class="btn btn-outline-secondary btn-sm no-print">Kembali</a>
+</div>
+
+{% if not det %}
+<div class="alert alert-warning small">
+  Data hasil seleksi ini merupakan arsip migrasi lama yang belum memiliki catatan rinci <code>detail_perhitungan</code>. Nilai akhir yang tersimpan: <strong>E = {{ h.nilai_ekonomi }}</strong>, <strong>S_P = {{ h.skor_prioritas }}</strong>, <strong>Skor Akhir = {{ h.skor_akhir }}</strong> ({{ h.status_penerimaan }}).
+</div>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm p-3 h-100 small">
+      <h6 class="fw-bold text-primary">Tahap 1 — Fuzzy Mamdani Ekonomi</h6>
+      <p class="mb-1"><strong>C1 (Penghasilan/Kapita):</strong> Rp {{ "{:,.0f}".format(h.penghasilan_per_kapita_snapshot) }}</p>
+      <p class="mb-2"><strong>C2 (Jumlah Tanggungan):</strong> {{ h.jumlah_tanggungan_snapshot }} orang</p>
+      <strong>Derajat Keanggotaan C1:</strong> {{ mu_c1 }}<br>
+      <strong>Derajat Keanggotaan C2:</strong> {{ mu_c2 }}
+      <hr>
+      <strong>Aturan Aktif &amp; Implikasi MIN:</strong>
+      <ul class="mb-2">
+        {% for r in aturan_aktif %}
+        <li>{{ r.id }}: C1 {{ r.c1_set }} ({{ r.mu_c1 }}) AND C2 {{ r.c2_set }} ({{ r.mu_c2 }}) → α = <strong>{{ r.alpha }}</strong> → {{ r.output_set }}</li>
+        {% endfor %}
+      </ul>
+      <strong>Centroid (Agregasi MAX, 1001 titik):</strong><br>
+      E = {{ det.centroid_numerator }} / {{ det.centroid_denominator }} = <strong class="text-primary fs-6">{{ h.nilai_ekonomi }}</strong> ({{ h.kategori_ekonomi }})
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm p-3 h-100 small">
+      <h6 class="fw-bold text-primary">Tahap 2 — Skor Prioritas &amp; Keputusan</h6>
+      <p class="mb-1"><strong>IPK:</strong> {{ "%.2f"|format(h.ipk_snapshot) }} → <strong>S_IPK:</strong> {{ h.skor_ipk }}</p>
+      <p class="mb-1"><strong>Skor Prestasi (maks 3 terverifikasi ≤ 3 tahun):</strong> {{ h.skor_prestasi }}</p>
+      <ul class="mb-2">
+        {% for p in prestasi_dipakai %}
+        <li>{{ p.bidang }} ({{ p.tingkat }} - {{ p.peringkat }}, {{ p.tanggal }}): skor {{ p.skor }}</li>
+        {% else %}
+        <li class="text-muted">Tidak ada prestasi memenuhi syarat (skor 0).</li>
+        {% endfor %}
+      </ul>
+      <p class="mb-1"><strong>S_P = 0,7({{ h.skor_ipk }}) + 0,3({{ h.skor_prestasi }}) =</strong> {{ h.skor_prioritas }}</p>
+      <p class="mb-2"><strong>S_Akhir:</strong> <span class="fw-bold text-primary fs-6">{{ h.skor_akhir }}</span> ({{ h.kategori_prioritas }})</p>
+      <div class="alert alert-info mb-2 py-2"><strong>Status Akhir:</strong> {{ h.status_penerimaan }} (Peringkat: {{ h.peringkat or '-' }})</div>
+      {% if h.catatan_seri %}
+      <div class="alert alert-warning mb-2 py-2">
+        <strong>Audit Keputusan Seri:</strong><br>
+        Status Sebelumnya: <em>{{ h.status_sebelum_seri }}</em> → Sesudah: <strong>{{ h.status_penerimaan }}</strong><br>
+        Catatan: {{ h.catatan_seri }}<br>
+        <small>Diputuskan oleh: {{ h.diputuskan_oleh }} ({{ h.waktu_keputusan_seri }})</small>
+      </div>
+      {% endif %}
+      {% if bobot_rumus %}
+      <div class="text-muted" style="font-size: 11px;">
+        <strong>Snapshot Rumus:</strong> {{ bobot_rumus.skor_prioritas }} | {{ bobot_rumus.skor_akhir }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

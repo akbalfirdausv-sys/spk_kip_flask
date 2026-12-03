@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">{{ title }}</h4>
+<div class="card border-0 shadow-sm p-4" style="max-width: 720px;">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-md-6">{{ form.nim.label(class="form-label small fw-semibold") }}{{ form.nim(class="form-control") }}</div>
+      <div class="col-md-6">{{ form.nama.label(class="form-label small fw-semibold") }}{{ form.nama(class="form-control") }}</div>
+      <div class="col-md-4">{{ form.fakultas.label(class="form-label small fw-semibold") }}{{ form.fakultas(class="form-control") }}</div>
+      <div class="col-md-4">{{ form.prodi.label(class="form-label small fw-semibold") }}{{ form.prodi(class="form-control") }}</div>
+      <div class="col-md-4">{{ form.jenis_kelas.label(class="form-label small fw-semibold") }}{{ form.jenis_kelas(class="form-select") }}</div>
+      <div class="col-md-6">
+        {{ form.penghasilan_total.label(class="form-label small fw-semibold") }}
+        {{ form.penghasilan_total(class="form-control") }}
+        <div class="form-text">Penghasilan gabungan seluruh orang tua/wali per bulan (akan dibagi C2 menjadi C1 Penghasilan per Kapita).</div>
+      </div>
+      <div class="col-md-6">
+        {{ form.jumlah_tanggungan.label(class="form-label small fw-semibold") }}
+        {{ form.jumlah_tanggungan(class="form-control") }}
+        <div class="form-text">C2 adalah seluruh anggota keluarga yang dibiayai orang tua, termasuk mahasiswa pendaftar (minimal 1).</div>
+      </div>
+      <div class="col-md-4">{{ form.ipk.label(class="form-label small fw-semibold") }}{{ form.ipk(class="form-control", step="0.01") }}</div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('main.mahasiswa_list') }}" class="btn btn-outline-secondary">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

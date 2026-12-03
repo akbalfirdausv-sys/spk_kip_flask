@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">{{ title }}</h4>
+<div class="card border-0 shadow-sm p-4" style="max-width: 680px;">
+  <form method="POST" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">{{ form.mahasiswa_id.label(class="form-label small fw-semibold") }}{{ form.mahasiswa_id(class="form-select") }}</div>
+    <div class="mb-3">
+      {{ form.bidang.label(class="form-label small fw-semibold") }}
+      {{ form.bidang(class="form-control") }}
+      <div class="form-text">Catatan: Seminar, webinar, dan pelatihan tidak dihitung sebagai prestasi kompetitif.</div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">{{ form.tingkat.label(class="form-label small fw-semibold") }}{{ form.tingkat(class="form-select") }}</div>
+      <div class="col-md-4">{{ form.peringkat.label(class="form-label small fw-semibold") }}{{ form.peringkat(class="form-select") }}</div>
+      <div class="col-md-4">{{ form.tanggal.label(class="form-label small fw-semibold") }}{{ form.tanggal(class="form-control") }}</div>
+    </div>
+    <div class="mb-4">{{ form.bukti.label(class="form-label small fw-semibold") }}{{ form.bukti(class="form-control") }}</div>
+    <button type="submit" class="btn btn-primary">Simpan Prestasi</button>
+    <a href="{{ url_for('main.prestasi_list') }}" class="btn btn-outline-secondary">Batal</a>
+  </form>
+</div>
+{% endblock %}

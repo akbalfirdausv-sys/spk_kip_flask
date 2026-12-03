@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Hasil Seleksi — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="fw-bold mb-0">Hasil Seleksi KIP Kuliah</h4>
+    {% if versi %}
+    <small class="text-muted">Periode: {{ versi.tahun_akademik_snapshot }} ({{ versi.semester_snapshot }}) · Versi #{{ versi.versi_ke }} ({{ versi.waktu_pelaksanaan.strftime('%Y-%m-%d %H:%M') }}) · Kuota: {{ versi.kuota_snapshot }}</small>
+    {% endif %}
+  </div>
+  <div class="d-flex gap-2">
+    {% if versi %}
+    <a href="{{ url_for('seleksi.laporan_excel', status=status, versi_id=versi.id) }}" class="btn btn-success btn-sm">Ekspor Excel</a>
+    <a href="{{ url_for('seleksi.laporan_pdf', status=status, versi_id=versi.id) }}" class="btn btn-danger btn-sm">Ekspor PDF</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if seri_list and versi %}
+<div class="card border-warning shadow-sm p-3 mb-4">
+  <h6 class="fw-bold text-warning-emphasis mb-2">Keputusan Admin untuk Kelompok Nilai Seri pada Batas Kuota (Sisa Kuota: {{ sisa_kuota }})</h6>
+  <p class="small text-muted mb-2">Hanya kandidat dalam kelompok nilai seri ini yang dapat diputuskan. Pilih tepat <strong>{{ sisa_kuota }} Penerima</strong> dan sisanya sebagai <strong>Cadangan</strong>.</p>
+  <form method="POST" action="{{ url_for('seleksi.putuskan_seri') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="versi_id" value="{{ versi.id }}" />
+    <table class="table table-sm small mb-2">
+      <thead><tr><th>NIM</th><th>Nama</th><th>Skor Akhir</th><th>Nilai E</th><th>IPK</th><th>Status Sebelum</th><th>Keputusan Admin</th></tr></thead>
+      <tbody>
+        {% for s in seri_list %}
+        <tr>
+          <td>{{ s.nim_snapshot }}</td><td>{{ s.nama_snapshot }}</td><td>{{ s.skor_akhir }}</td><td>{{ s.nilai_ekonomi }}</td><td>{{ "%.2f"|format(s.ipk_snapshot) }}</td>
+          <td><span class="badge bg-warning text-dark">{{ s.status_sebelum_seri or s.status_penerimaan }}</span></td>
+          <td>
+            <select name="keputusan_{{ s.id }}" class="form-select form-select-sm" style="width: 140px;">
+              <option value="Penerima">Penerima</option>
+              <option value="Cadangan">Cadangan</option>
+            </select>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="row g-2">
+      <div class="col-md-9"><input type="text" name="catatan_seri" class="form-control form-control-sm" placeholder="Catatan / dasar keputusan admin (wajib)..." required /></div>
+      <div class="col-md-3"><button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">Simpan Keputusan Seri</button></div>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<form method="GET" class="row g-2 mb-3">
+  {% if versi %}<input type="hidden" name="versi_id" value="{{ versi.id }}" />{% endif %}
+  <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Cari NIM / nama..." /></div>
+  <div class="col-md-4">
+    <select name="status" class="form-select form-select-sm">
+      <option value="">Semua Status</option>
+      <option value="Penerima" {% if status == 'Penerima' %}selected{% endif %}>Penerima</option>
+      <option value="Cadangan" {% if status == 'Cadangan' %}selected{% endif %}>Cadangan</option>
+      <option value="Tidak Terpilih" {% if status == 'Tidak Terpilih' %}selected{% endif %}>Tidak Terpilih</option>
+      <option value="Perlu Keputusan Admin (Seri)" {% if status == 'Perlu Keputusan Admin (Seri)' %}selected{% endif %}>Perlu Keputusan Admin (Seri)</option>
+    </select>
+  </div>
+  <div class="col-md-3"><button class="btn btn-outline-primary btn-sm w-100" type="submit">Filter</button></div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>Rank</th><th>NIM</th><th>Nama</th><th>C1 (Rp)</th><th>C2</th><th>IPK</th><th>Prestasi</th><th>E (Fuzzy)</th><th>S_P</th><th>Skor Akhir</th><th>Kategori</th><th>Status</th><th>Audit</th></tr>
+      </thead>
+      <tbody>
+        {% for h in hasil %}
+        <tr>
+          <td class="fw-bold">{{ h.peringkat or '-' }}</td>
+          <td>{{ h.nim_snapshot }}</td>
+          <td>{{ h.nama_snapshot }}</td>
+          <td>Rp {{ "{:,.0f}".format(h.penghasilan_per_kapita_snapshot) }}</td>
+          <td>{{ h.jumlah_tanggungan_snapshot }}</td>
+          <td>{{ "%.2f"|format(h.ipk_snapshot) }}</td>
+          <td>{{ h.skor_prestasi }}</td>
+          <td>{{ h.nilai_ekonomi }}</td>
+          <td>{{ h.skor_prioritas }}</td>
+          <td class="fw-bold text-primary">{{ h.skor_akhir }}</td>
+          <td>{{ h.kategori_prioritas }}</td>
+          <td>
+            <span class="badge bg-{% if h.status_penerimaan == 'Penerima' %}success{% elif h.status_penerimaan == 'Cadangan' %}info{% elif 'Seri' in h.status_penerimaan %}warning text-dark{% else %}secondary{% endif %}">
+              {{ h.status_penerimaan }}
+            </span>
+          </td>
+          <td><a href="{{ url_for('seleksi.detail_perhitungan', id=h.id) }}" class="btn btn-outline-primary btn-sm">Detail</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="13" class="text-center py-4 text-muted">Belum ada hasil seleksi tersimpan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

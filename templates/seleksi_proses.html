@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Proses Seleksi — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">Proses Seleksi Dua Tahap</h4>
+{% if error_msg %}
+<div class="alert alert-danger">{{ error_msg }}</div>
+{% elif summary %}
+<div class="card border-0 shadow-sm p-3 mb-3">
+  <div class="row g-2 small">
+    <div class="col-md-3"><strong>Periode:</strong> {{ summary.tahun_akademik }} ({{ summary.semester }})</div>
+    <div class="col-md-3"><strong>Versi Berikutnya:</strong> Versi #{{ summary.versi_berikutnya }}</div>
+    <div class="col-md-3"><strong>Lolos Ekonomi (E ≥ 60):</strong> {{ summary.lolos_ekonomi }} / {{ summary.total }}</div>
+    <div class="col-md-3"><strong>Kuota Penerima:</strong> {{ summary.kuota }}</div>
+  </div>
+</div>
+
+{% if summary.ada_seri %}
+<div class="alert alert-warning">
+  <strong>Terdeteksi Nilai Seri pada Batas Kuota (Skor Akhir = {{ summary.seri_skor }})!</strong>
+  Kandidat seri ditandai <em>Perlu Keputusan Admin (Seri)</em> dan menunggu keputusan eksplisit admin di halaman <strong>Hasil Seleksi</strong> setelah versi disimpan.
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 small">
+      <thead class="table-light">
+        <tr><th>Rank</th><th>NIM</th><th>Nama</th><th>C1 (Rp)</th><th>C2</th><th>E (Fuzzy)</th><th>S_P</th><th>Skor Akhir</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in ranked %}
+        <tr>
+          <td>{{ r.peringkat or '-' }}</td>
+          <td>{{ r.nim }}</td>
+          <td>{{ r.nama }}</td>
+          <td>Rp {{ "{:,.0f}".format(r.penghasilan_per_kapita) }}</td>
+          <td>{{ r.jumlah_tanggungan }}</td>
+          <td>{{ r.nilai_ekonomi }} ({{ r.kategori_ekonomi }})</td>
+          <td>{{ r.skor_prioritas }}</td>
+          <td class="fw-bold">{{ r.skor_akhir }}</td>
+          <td><strong>{{ r.status_penerimaan }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<form method="POST" onsubmit="return confirm('Simpan hasil seleksi sebagai Versi #{{ summary.versi_berikutnya }}?')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <input type="hidden" name="action" value="simpan" />
+  <div class="mb-3" style="max-width: 520px;">
+    <label class="form-label small fw-semibold">Catatan Versi (Opsional)</label>
+    <input type="text" name="catatan_versi" class="form-control form-control-sm" placeholder="Contoh: Seleksi awal / Setelah verifikasi prestasi tambahan" />
+  </div>
+  {% if summary.sudah_ada_hasil %}
+  <div class="alert alert-info small">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="konfirmasi_ulang" value="1" id="konfUlang" required />
+      <label class="form-check-label" for="konfUlang">
+        <strong>Konfirmasi Seleksi Ulang:</strong> Periode ini sudah memiliki versi seleksi sebelumnya. Menyimpan proses ini akan membuat <strong>Versi #{{ summary.versi_berikutnya }}</strong> tanpa menghapus versi lama.
+      </label>
+    </div>
+  </div>
+  {% endif %}
+  <button type="submit" class="btn btn-success">Konfirmasi &amp; Simpan Versi #{{ summary.versi_berikutnya }}</button>
+</form>
+{% endif %}
+{% endblock %}

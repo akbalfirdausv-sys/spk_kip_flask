@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan Seleksi — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">Pengaturan Periode Seleksi</h4>
+{% if has_history %}
+<div class="alert alert-info small" style="max-width: 560px;">
+  Periode aktif saat ini sudah memiliki riwayat seleksi. Untuk mengganti <strong>Tahun Akademik</strong> atau <strong>Semester</strong>, gunakan tombol <strong>Buat Periode Baru (Arsipkan Lama)</strong> agar histori periode ini tetap utuh.
+</div>
+{% endif %}
+<div class="card border-0 shadow-sm p-4" style="max-width: 560px;">
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Tahun Akademik</label>
+      <input type="text" name="tahun_akademik" value="{{ p.tahun_akademik }}" class="form-control" required />
+    </div>
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Semester</label>
+      <select name="semester" class="form-select">
+        <option value="Ganjil" {% if p.semester == 'Ganjil' %}selected{% endif %}>Ganjil</option>
+        <option value="Genap" {% if p.semester == 'Genap' %}selected{% endif %}>Genap</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Kuota Penerima</label>
+      <input type="number" name="kuota" min="1" value="{{ p.kuota }}" class="form-control" required />
+    </div>
+    <div class="mb-4">
+      <label class="form-label small fw-semibold">Tanggal Seleksi (Acuan 3 Tahun Prestasi)</label>
+      <input type="date" name="tanggal_seleksi" value="{{ p.tanggal_seleksi }}" class="form-control" required />
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" name="mode" value="update" class="btn btn-primary">Simpan Periode Aktif</button>
+      <button type="submit" name="mode" value="periode_baru" class="btn btn-outline-success" onclick="return confirm('Arsipkan periode saat ini dan buat periode seleksi baru?')">Buat Periode Baru (Arsipkan Lama)</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

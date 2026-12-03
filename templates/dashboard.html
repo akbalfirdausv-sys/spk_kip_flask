@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SPK KIP Kuliah{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Dashboard Admin</h3>
+    <small class="text-muted">Ringkasan Data Calon Penerima, Prestasi, dan Seleksi KIP Kuliah</small>
+  </div>
+  {% if pengaturan %}
+  <span class="badge bg-primary-subtle text-primary border px-3 py-2">
+    Periode: {{ pengaturan.tahun_akademik }} ({{ pengaturan.semester }}) · Kuota: {{ pengaturan.kuota }}
+  </span>
+  {% endif %}
+</div>
+
+{% if pengaturan and pengaturan.parameter_berubah %}
+<div class="alert alert-warning">
+  Parameter kriteria Fuzzy telah diubah setelah seleksi terakhir. Silakan jalankan <strong>Proses Seleksi</strong> ulang agar hasil terbaru tersimpan.
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><small class="text-muted">Total Mahasiswa</small><h3 class="fw-bold mb-0">{{ total_mhs }}</h3></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><small class="text-muted">Total Prestasi</small><h3 class="fw-bold mb-0">{{ total_prestasi }}</h3></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><small class="text-muted">Menunggu Verifikasi</small><h3 class="fw-bold text-warning mb-0">{{ prestasi_menunggu }}</h3></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><small class="text-muted">Lolos Ekonomi (E ≥ 60)</small><h3 class="fw-bold text-primary mb-0">{{ lolos_ekonomi }}</h3></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <h6 class="fw-bold mb-3">Ringkasan Hasil Seleksi</h6>
+      <div class="d-flex justify-content-between py-2 border-bottom"><span>Penerima</span><strong class="text-success">{{ penerima }}</strong></div>
+      <div class="d-flex justify-content-between py-2 border-bottom"><span>Cadangan</span><strong class="text-info">{{ cadangan }}</strong></div>
+      <div class="d-flex justify-content-between py-2"><span>Tidak Terpilih (E &lt; 60)</span><strong class="text-danger">{{ tidak_layak }}</strong></div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <h6 class="fw-bold mb-3">Grafik Ringkasan Seleksi</h6>
+      <div style="height: 240px;">
+        <canvas id="summaryChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const ctx = document.getElementById('summaryChart');
+if (ctx) {
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Penerima', 'Cadangan', 'Tidak Terpilih'],
+      datasets: [{
+        label: 'Jumlah Mahasiswa',
+        data: [{{ penerima }}, {{ cadangan }}, {{ tidak_layak }}],
+        backgroundColor: ['#10b981', '#0ea5e9', '#ef4444']
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+}
+</script>
+{% endblock %}
